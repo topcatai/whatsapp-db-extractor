@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CryptX.wxs - WiX Installer Source
+  Defines the MSI for CryptX - WhatsApp Decryptor v1.0.0
+
+  Install layout:
+    C:\Program Files\CryptX\
+      CryptX.exe
+      _internal\  (all bundled Python runtime + packages)
+
+  Shortcuts:
+    Desktop: "CryptX - WhatsApp Decryptor"
+    Start Menu > CryptX > "CryptX - WhatsApp Decryptor"
+
+  Add/Remove Programs entry with icon, version, publisher.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+
+  <Product
+    Id="{C7A8E2F1-4B3D-4E9A-8F6C-1D2E3A4B5C6D}"
+    Name="CryptX - WhatsApp Decryptor"
+    Language="1033"
+    Version="1.0.0.0"
+    Manufacturer="CryptX"
+    UpgradeCode="{D8B9F3A2-5C4E-4F0B-9A7D-2E3F4A5B6C7E}">
+
+    <Package
+      InstallerVersion="301"
+      Compressed="yes"
+      InstallScope="perMachine"
+      Description="CryptX - WhatsApp Decryptor Installer"
+      Manufacturer="CryptX"
+      Comments="Decrypts WhatsApp .crypt15 backups and exports to CSV." />
+
+    <!-- Allow clean upgrades: remove old version before installing new -->
+    <MajorUpgrade
+      DowngradeErrorMessage="A newer version of CryptX is already installed. Please uninstall it first." />
+
+    <!-- Embed all files into a single compressed CAB inside the MSI -->
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- ── Directory structure ──────────────────────────────────────── -->
+    <Directory Id="TARGETDIR" Name="SourceDir">
+
+      <!-- C:\Program Files\CryptX\ -->
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="CryptX">
+
+          <!-- Main executable component -->
+          <Component Id="CryptXExe" Guid="{E9C0A4B3-6D5F-4A1C-0B8E-3F4A5B6C7D8E}">
+            <File Id="CryptXExeFile"
+                  Source="$(var.SourceDir)\CryptX.exe"
+                  KeyPath="yes" />
+          </Component>
+
+          <!-- _internal directory (harvested separately by heat.exe) -->
+          <Directory Id="InternalDir" Name="_internal" />
+
+        </Directory>
+      </Directory>
+
+      <!-- Desktop shortcut -->
+      <Directory Id="DesktopFolder" Name="Desktop" />
+
+      <!-- Start Menu shortcut folder -->
+      <Directory Id="ProgramMenuFolder" Name="Programs">
+        <Directory Id="CryptXMenuFolder" Name="CryptX" />
+      </Directory>
+
+    </Directory>
+
+    <!-- ── Shortcut components ──────────────────────────────────────── -->
+
+    <!-- Desktop shortcut -->
+    <DirectoryRef Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="{F0D1B5C4-7E6A-4B2D-1C9F-4A5B6C7D8E9F}">
+        <Shortcut Id="DesktopSC"
+                  Name="CryptX - WhatsApp Decryptor"
+                  Description="Decrypt WhatsApp .crypt15 backups and export to CSV"
+                  Target="[INSTALLDIR]CryptX.exe"
+                  WorkingDirectory="INSTALLDIR"
+                  Icon="CryptXIcon" />
+        <RemoveFolder Id="RemoveDesktopShortcut" On="uninstall" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\CryptX"
+                       Name="DesktopShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- Start Menu shortcut -->
+    <DirectoryRef Id="CryptXMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="{A1B2C3D4-8F7E-4C3A-2D0E-5B6C7D8E9F0A}">
+        <Shortcut Id="StartMenuSC"
+                  Name="CryptX - WhatsApp Decryptor"
+                  Description="Decrypt WhatsApp .crypt15 backups and export to CSV"
+                  Target="[INSTALLDIR]CryptX.exe"
+                  WorkingDirectory="INSTALLDIR"
+                  Icon="CryptXIcon" />
+        <RemoveFolder Id="RemoveCryptXMenuFolder" Directory="CryptXMenuFolder" On="uninstall" />
+        <RemoveFolder Id="RemoveProgramMenuFolder" Directory="ProgramMenuFolder" On="uninstall" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\CryptX"
+                       Name="StartMenuShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- ── Add/Remove Programs entry ───────────────────────────────── -->
+    <Property Id="ARPPRODUCTICON" Value="CryptXIcon" />
+    <Property Id="ARPHELPLINK"    Value="https://github.com" />
+    <Property Id="ARPURLINFOABOUT" Value="CryptX WhatsApp Decryptor v1.0.0" />
+    <Icon Id="CryptXIcon" SourceFile="$(var.SourceDir)\_internal\assets\icon.ico" />
+
+    <!-- ── Installer UI ─────────────────────────────────────────────── -->
+    <!-- WixUI_InstallDir: shows welcome, licence, install-dir, progress, finish -->
+    <UIRef Id="WixUI_InstallDir" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLDIR" />
+
+    <!-- Suppress the licence dialog (no licence file for this app) -->
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.InstallerDir)\License.rtf" />
+
+    <!-- Custom banner and dialog bitmaps (use defaults if not found) -->
+    <!-- <WixVariable Id="WixUIBannerBmp"  Value="banner.bmp" /> -->
+    <!-- <WixVariable Id="WixUIDialogBmp" Value="dialog.bmp" /> -->
+
+    <!-- ── Feature: install everything ────────────────────────────── -->
+    <Feature Id="ProductFeature" Title="CryptX" Level="1" Description="Installs CryptX - WhatsApp Decryptor">
+      <ComponentRef Id="CryptXExe" />
+      <ComponentRef Id="DesktopShortcut" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <!-- _internal files are added via ComponentGroupRef from heat output -->
+      <ComponentGroupRef Id="CryptXInternalFiles" />
+    </Feature>
+
+  </Product>
+</Wix>

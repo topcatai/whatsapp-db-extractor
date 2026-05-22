@@ -1,0 +1,8 @@
+# CryptX — WhatsApp Decryptor
+# Python dependencies
+# All packages are bundled by PyInstaller — no internet needed at runtime.
+
+customtkinter>=5.2.0
+pycryptodome>=3.20.0
+fpdf2>=2.7.0
+Pillow>=10.0.0
